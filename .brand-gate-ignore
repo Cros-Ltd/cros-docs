@@ -1,0 +1,3 @@
+tools/test_rename.py
+tools/test_brand_gate.py
+tools/check-attribution.sh
