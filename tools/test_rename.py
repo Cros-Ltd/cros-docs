@@ -25,3 +25,19 @@ def test_filename(tmp_path):
     (tmp_path / "aurade-powerd").write_text("")
     apply(tmp_path)
     assert (tmp_path / "cros-powerd").exists()
+
+
+def test_pascal_variant():
+    assert rename_text("IsAuraDeLocalUser") == "IsCrosLocalUser"
+
+
+def test_camel_variant():
+    assert rename_text("auraDeStatusSpace_") == "crosStatusSpace_"
+
+
+def test_capitalized_variant():
+    assert rename_text("mountAuradeShell") == "mountCrosShell"
+
+
+def test_upper_variant():
+    assert rename_text('os.path.join(AURADE, "ui")') == 'os.path.join(CROS, "ui")'
