@@ -1,3 +1,7 @@
 tools/test_rename.py
 tools/test_brand_gate.py
 tools/check-attribution.sh
+build-notes.md
+decisions.md
+patch-maintenance.md
+timeline.md
