@@ -30,8 +30,24 @@ projeto; "usuário" = idem nas escolhas de produto.
 | 18/12 | Build dev só valida patches; pacote exige release com sysroot portátil | orquestrador | Binário dev tem interpretador /nix/store | Binário que não roda fora do NixOS |
 | 18/12 | Ash + navegador = pacote único `cros-shell` (sem cirurgia Lumen) | autor | Separar exigiria fork do Chromium | Manter fork próprio p/ separar |
 | 18/12 | Modo só-shell ligado por padrão (`CROS_SHELL_ONLY=1`) | autor | Ash não abre nem restaura o navegador | Mudar default na sessão |
-| 18/12 | Links/arquivos abrem no app padrão da distro (`xdg-open`) | autor | Firefox/Chrome como apps nativos | Portar handlers próprios |
+| 18/12 | Links/arquivos abrem no app padrão da distro (`xdg-open`) | autor | Navegadores como apps nativos | Portar handlers próprios |
 | 18/12 | Apps de 1ª classe incl. Flatpak (`XDG_DATA_DIRS` + portais) | autor | Launcher/shelf cobrem tudo instalado | Launcher incompleto |
 | 18/12 | KibaOS/Lumen = plano B, só se o piloto estourar os 4 GB | autor | Corte remove exo/WebUI que o Cros mantém | Trocar base e perder Files/login |
+| 18/12 | Apagar árvores dev (`out-glibc`, `dest-glibc`, `src-160`) após o release passar | usuário | Disco; dev já cumpriu o papel | Recriar do tarball (~1h) |
+| 18/12 | Integração com o sistema = um padrão Linux genérico; PAM faz `include login` | usuário | Uma regra p/ todas as distros | Distro sem `/etc/pam.d/login` precisa override documentado |
+| 18/12 | OOBE só no primeiro boot; sistema instalado entra direto na sessão | autor (spec) | Instalado não é novo; `CROS_FIRST_BOOT=1` mostra o completo | Religar OOBE onde fizer falta |
+| 18/12 | Esconder Play Store/ARC + descoberta estilo loja quando ARC desligado | usuário | Sem Google Play, sem vitrine de loja | Reexibir se o ARC um dia entrar |
+| 18/12 | Nome exibido = GECOS ou login, nunca `@local.cros` visível; id interno mantido | usuário | Id é chave de perfil, não nome de gente | Renomear onde o id vazar |
+| 18/12 | Account id = `USER@hostname` gravado no 1º login (revogada no mesmo dia) | usuário | Id legível ligado à máquina | Perfil novo se o arquivo sumir |
+| 18/12 | Formato do account id EM ABERTO (hostname × escolha no boas-vindas × hash estável) | usuário | Decisão apodrece se apressada; decidir em brainstorming | Troca de formato migra perfil |
+| 18/12 | Sem autostart via `~/.bash_profile`; boot direto só via greeter (Task 11) | usuário | Workaround em dotfile não é login | MVP = TTY + `cros-session` até lá |
+| 18/12 | Cros não entrega navegador: esconder do launcher/shelf; links no padrão da distro via xdg | usuário | Motor sem codecs é navegador ruim; base do shell segue | Portar handlers próprios |
+| 18/12 | Arquivos do usuário = pastas XDG/FHS reais; capturas em `Pictures/Screenshots` | usuário | Nada do usuário preso no perfil | Migrar o que ficar p/ trás |
+| 18/12 | Task 11: sessão sem TTY controlador, `SIGINT` ignorado, sair só pelo menu | usuário | `Ctrl+C` no TTY mata a sessão hoje | Manter contenção documentada até lá |
+| 18/12 | Teste em container com PipeWire+WirePlumber próprios (runtime privado), nunca o do host | usuário | Ash sob teste mutou o Plasma do host | Assumir vazamento até o fix fechar |
+| 19/12 | Neutralidade reafirmada: não escolhe, não recomenda, não embarca navegador; docs e UI sem marca | usuário | Evita licença/codecs | Revisar texto que citar marca |
+| 19/12 | Autorização p/ testar à vontade com o usuário dormindo (inclui instalar `_N` no Bluebird) | usuário | Piloto não para de madrugada | Reverter pacote se quebrar o uso |
+| 19/12 | Escopo = horizontes "MVP polish" + "Desktop completo"; Distro depois; id de conta com o autor | usuário | Distro precisa de opinião do autor | Reabrir horizonte Distro na hora |
+| 19/12 | SEM loja de nenhum tipo (nem atalho "Software"); relatório de hardware sob demanda | usuário | Loja não é papel do shell | Revogar a linha P2 do roadmap que previa o atalho |
 
 

@@ -134,6 +134,107 @@ executável, sandbox presente, `--version` =
 `chrome`: 283.560.776 bytes (~270 MiB). Host com 30 GiB RAM
 e 20 cores; ninja com `-j20` e `concurrent_links=1`.
 
+## 9. Release portátil — container + sysroot (18/12)
+
+O binário dev (§3) não sai do NixOS, então o pacote usa um
+build **release** separado: `build/build-release.sh <src>
+<out-release>` re-executa dentro do distrobox `cros-build`
+(Ubuntu 24.04), com sysroot bullseye do Chromium (glibc
+2.31, ~209 MiB), `is_component_build=false` (chrome único),
+`use_sysroot=true` e loader `/lib64/ld-linux-x86-64.so.2`.
+GN args próprios em `build/args.release.gn` (arquivo
+completo, sem herança do dev). Detalhes e fixes do setup
+em `cros-shell@36c1c03` e no relatório `t4-release.md`.
+
+- `gn gen`: 43475 targets. Passada 1 (`-k 0 -j16`,
+  wall=12578s): 3 FAILED — 2 transientes do rust (rebuild
+  isolado verde, mesma classe do skrifa no dev) + 1 real:
+  `spa_pod_type_size` não existe no PipeWire 0.3.65 do
+  sysroot → novo patch `cros/0018` (inlines equivalentes
+  do próprio 0.3.65). Série 146.
+- Passada 2 (wall=4112s): 0 FAILED; `chrome` linkado +
+  `chrome_sandbox` + crashpad + mojo_proxy.
+- `install-tree.sh` dentro do container (no host NixOS o
+  `licenses.py` morre sem `pkg-config` no PATH): 10202
+  entradas. Strip só no instalado (`llvm-strip` bundled):
+  700 → 400 MB; `out-release/chrome` segue não-stripado
+  para debug. Smoke 7/7 PASS.
+- Portabilidade conferida: interpretador
+  `/lib64/ld-linux-x86-64.so.2`, zero `/nix/store`,
+  `RPATH=$ORIGIN`, GLIBC máxima 2.25 no chrome (≤ 2.18
+  nos demais ELFs), NEEDEDs só com SONAMEs portáteis.
+- `du`: `dest-release` 622M, `out-release` 7,8G. As
+  árvores dev (`out-glibc`, `dest-glibc`, `src-160`)
+  foram apagadas após o release passar (ruling 18/12).
+
+## 10. Rebuilds incrementais — uma rodada, minutos
+
+Toda rodada do piloto reusa o mesmo par
+(`src-160-r1` + `out-release`): aplica/ementa patches,
+roda `build/build-release.sh` (que checa a série por
+presença, tolerando os `cros-fix` do topo), `install-tree`
+no container, strip do instalado e smoke. Tempos reais:
+
+| Rodada | Edges | Wall | Resultado |
+|---|---|---|---|
+| fix-gbm (`use_system_minigbm`) | 276 | 84 s | 0 FAILED |
+| fix-touchpad (tentativa 1) | 164 | 38 s | 3 FAILED (rawptr do header libinput) |
+| fix-touchpad (`cros/0019`) | 52 | 20 s | 0 FAILED |
+| bluebird-r2 (7 patches) | 290 | 329 s | 0 FAILED |
+| fix-myfiles (`cros/0022`) | 84 | 45 s | 0 FAILED |
+| fix-myfiles (`cros/0026`) | 3 | 16 s | 0 FAILED |
+
+Regra: `install-tree` do zero (`rm -rf` no dest) quando
+alguma biblioteca sai do `runtime_deps` (foi assim que o
+`libminigbm.so` obsoleto não vazou para o `_2`).
+
+## 11. Packaging flow — tarball + xbps (cros-void)
+
+Empacotar roda no distrobox `cros-void` (Void glibc; o host
+NixOS não tem meson). Ordem fixa:
+
+1. `tarball/make-tarball.sh glibc`: meson setup/compile +
+   DESTDIR install de helpers e sessão (`--prefix=/usr`,
+   `buildtype=release`), cópia de `Build/dest-release/usr/`,
+   LICENSE+NICE por repo, 6 serviços runit, `install.sh`
+   / `uninstall.sh` / `FILES` / `VERSION`; tar com
+   `--sort=name --owner=0 --group=0`; build dirs em mktemp
+   (nunca dentro dos repos-fonte).
+2. Template `void/srcpkgs/cros/`: template local `-bin`
+   (distfile = tarball via URL `file://` + pré-semeadura
+   em `hostdir/sources/`, `checksum` pinado, `depends`
+   explícitos, `conf_files`, serviços via `vsv`, sandbox
+   4755 restaurado em `do_install`).
+3. `./xbps-src pkg cros` (checkout reutilizável em
+   `Build/void-packages/`) → `Build/dist/cros-*.xbps` +
+   tarball lado a lado.
+4. Prova em caixas limpas (`cros-void-clean`,
+   `cros-void-tar`): instala → `--version`, ldd sem
+   "not found", serviços presentes, sandbox 4755 →
+   remove → árvore limpa. Revisão (`revision=N`) sobe a
+   cada rodada: `_1` inicial, `_2` GBM, `_3` libinput,
+   `_4` rodada 2, `_5` volta de `Meus arquivos`.
+
+## 12. Bluebird install flow — repo xbps local
+
+O Bluebird nunca compila: o `.xbps` chega pronto da
+máquina de build (guia completo em `install/void.md`):
+
+1. Levar o arquivo (`scp` ou pendrive) e montar um
+   repositório local: `xbps-rindex -a *.xbps`.
+2. `xbps-install --repository=~/crosrepo -Sy cros` —
+   as dependências vêm do repositório oficial.
+3. Habilitar os 6 serviços runit (`ln -s` em
+   `/var/service/`); sem os links a sessão sobe os
+   mesmos daemons como filhos dela.
+4. Entrar pela sessão **Cros** no gerenciador de login
+   ou por `cros-session` num TTY; sair pelo menu.
+5. Rollback: remover os links + `xbps-remove cros`.
+
+Gotcha registrado: atualizando para um `.xbps` novo com
+o mesmo nome de arquivo, apagar e reindexar o repo —
+`xbps-rindex -a` pula o que já está no índice.
+
 
 
 
