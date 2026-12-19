@@ -12,6 +12,7 @@ validado no piloto: **Bluebird** (Celeron N4000, 4 GB, eMMC 29 GB) com
 | libc | glibc ≥ 2.25 | o binário de release exige no máximo `GLIBC_2.25` |
 | Init | systemd, runit ou dinit | o Cros traz serviços para os três; sem gerenciador, `cros-helpers-run` |
 | Seat | **elogind** (ou systemd-logind) | acesso a tela/teclado sem root (libseat) + `login1` (suspender, bloquear) |
+| Entrada | libinput | touchpad via libinput (tap, rolagem de 2 dedos); o binário linka `libinput.so.10` |
 | Barramento | dbus (sistema e sessão) | pontes e session_manager falam D-Bus |
 | Rede | NetworkManager | página de rede, Wi-Fi e bandeja |
 | Áudio | PipeWire + WirePlumber | som e volume do Ash (`cros-audio` garante o stack) |
@@ -31,7 +32,7 @@ Como root:
 
 ```sh
 xbps-install -Syu xbps && xbps-install -Syu
-xbps-install -Sy elogind libseat dbus NetworkManager \
+xbps-install -Sy elogind libseat libinput dbus NetworkManager \
   pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-gtk \
   xwayland-satellite xorg-server-xwayland nss gtk+3 \
   mesa-dri vulkan-loader mesa-vulkan-intel intel-video-accel \
