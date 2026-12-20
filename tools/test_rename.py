@@ -1,4 +1,4 @@
-"""Testes do mapa de renomeação AuraDE -> Cros (Task 2)."""
+"""Tests for the AuraDE -> Cros rename map (Task 2)."""
 
 from rename import apply, rename_text
 

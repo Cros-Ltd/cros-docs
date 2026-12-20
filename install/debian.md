@@ -1,24 +1,22 @@
-# Cros no Debian
+# Cros on Debian
 
-Instalação pelo tarball release (`cros-160.0.8177.0-glibc-x86_64.tar.zst`)
-num Debian 13 (trixie) x86_64. Prova registrada em 2026-12-20: deps
-nativos + `install.sh` + sessão aninhada (weston headless +
-`cros-nested`, runtime privado) + app GTK abrindo pelo exo +
-`uninstall.sh` limpo. Ver `releases/v0.1.0-alpha.md`.
+Installs from the release tarball (`cros-160.0.8177.0-glibc-x86_64.tar.zst`) on
+Debian 13 (trixie) x86_64. Verified on 2026-12-20: native deps, `install.sh`, a
+nested session (headless weston + `cros-nested`, private runtime), a GTK app
+opening through exo, and a clean `uninstall.sh`. See `releases/v0.1.0-alpha.md`.
 
-Diferenças desta distro:
+Differences on this distro:
 
-- O login1 vem do `systemd` (`libsystemd`); o pacote `elogind` só se
-  aplica a instalações sem systemd (sysvinit) — ele conflita com o
-  `systemd-sysv` padrão e o apt recusa a troca na imagem comum.
-- O seat é `seatd` + `libseat1`.
-- **`xwayland-satellite` não é empacotado no Debian 13** (conferido em
-  2026-12-20): apps Wayland nativos funcionam; apps X11 antigos não
-  têm ponte até o pacote existir ou ser compilado da fonte upstream.
-  A sessão degrada com honestidade (log em
-  `~/.local/state/cros/xwayland-satellite.log`).
+- login1 comes from `systemd` (`libsystemd`). The `elogind` package only applies
+  to installs without systemd (sysvinit). It conflicts with the default
+  `systemd-sysv`, and apt refuses the swap on a standard image.
+- The seat is `seatd` + `libseat1`.
+- **`xwayland-satellite` is not packaged on Debian 13** (checked on 2026-12-20).
+  Native Wayland apps work. Older X11 apps have no bridge until the package
+  exists or is built from upstream source. The session degrades gracefully. Its
+  log is at `~/.local/state/cros/xwayland-satellite.log`.
 
-## 1. Dependências de runtime
+## 1. Runtime dependencies
 
 ```sh
 sudo apt update
@@ -34,61 +32,60 @@ sudo apt install \
   fonts-dejavu-core
 ```
 
-Notas:
+Notes:
 
-- `libasound2t64` é obrigatório: sem ele o `chrome` morre ao carregar
-  (`libasound.so.2` ausente) e a sessão nem sobe.
-- Links e arquivos abrem no app padrão da sua instalação (mimeapps);
-  o Cros não escolhe nem embarca navegador.
-- Sem outro desktop é o bastante; com outro desktop, a sessão Cros
-  aparece como entrada **Cros** no gerenciador de login.
+- `libasound2t64` is required. Without it, `chrome` dies on load
+  (`libasound.so.2` missing) and the session never starts.
+- Links and files open in the default app of your installation (mimeapps).
+  Cros does not choose or bundle a browser.
+- If you have no other desktop, that is enough. If you do, the Cros session
+  appears as a **Cros** entry in your login manager.
 
-## 2. Instalar o tarball
+## 2. Install the tarball
 
 ```sh
-# depois que o release v0.1.0-alpha estiver publicado:
+# after the v0.1.0-alpha release is published:
 curl -LO https://github.com/Cros-Ltd/cros-packaging/releases/download/v0.1.0-alpha/cros-160.0.8177.0-glibc-x86_64.tar.zst
 sha256sum cros-160.0.8177.0-glibc-x86_64.tar.zst
-# esperado: 536253a31205a62a6f77fb2b9a80a9336b5268f610d7438b3d6d44ae4ec1d347
+# expected: 536253a31205a62a6f77fb2b9a80a9336b5268f610d7438b3d6d44ae4ec1d347
 tar --zstd -xvf cros-160.0.8177.0-glibc-x86_64.tar.zst -C /tmp/cros
 cd /tmp/cros
 sudo ./install.sh
 /usr/lib/cros-shell/chrome --version   # Chromium 160.0.8177.0
 ```
 
-`--enable-services` só faz sentido no Void (runit); nas outras distros
-os helpers sobem como filhos da sessão (ou via unidades systemd dos
-exemplos em cros-helpers, a seu critério).
+`--enable-services` only applies to Void (runit). On other distros the helpers
+start as children of the session, or through the systemd units in the
+cros-helpers examples, as you prefer.
 
-## 3. Primeira sessão
+## 3. First session
 
-Num TTY, já como seu usuário (grupos `video audio input`):
+From a TTY, as your user (groups `video audio input`):
 
 ```sh
-sudo usermod -aG video,audio,input "$USER"   # se ainda não estiver neles
+sudo usermod -aG video,audio,input "$USER"   # if you are not in them yet
 cros-session
 ```
 
-Ou escolha **Cros** no gerenciador de login. Saia pelo menu do Ash —
-`Ctrl+C` no TTY encerra a sessão (limitação conhecida até o greeter
-próprio; ver ROADMAP).
+Or pick **Cros** in your login manager. Sign out from the Ash menu.
+`Ctrl+C` on the TTY ends the session. This is a known limitation until the
+dedicated greeter is in place (see ROADMAP).
 
-## 4. Remover
+## 4. Remove
 
 ```sh
-sudo ./uninstall.sh        # ou: sudo /usr/share/cros/uninstall.sh
+sudo ./uninstall.sh        # or: sudo /usr/share/cros/uninstall.sh
 ```
 
-Remove exatamente o que o manifesto em `/var/lib/cros/manifest`
-registrou. As dependências do sistema ficam (são padrão de qualquer
-desktop Linux).
+This removes exactly what the manifest at `/var/lib/cros/manifest` recorded.
+System dependencies stay installed, since any Linux desktop uses them.
 
-## 5. Testar sem ocupar a tela (aninhado)
+## 5. Test without taking over the screen (nested)
 
-Para provar a sessão sem DRM direto, rode aninhada com weston headless
-e runtime privado (áudio do host intocado — o PipeWire do teste é
-próprio, dentro do diretório privado). No Debian, o weston 13 da
-distro não aceita `--fake-seat`:
+To check the session without direct DRM, run it nested under a headless weston
+with a private runtime. The host's audio is left alone. The test PipeWire runs
+inside the private directory. Debian's weston 13 does not accept `--fake-seat`,
+so the command below leaves it out:
 
 ```sh
 sudo apt install weston wayland-utils
@@ -102,21 +99,21 @@ env -u DBUS_SESSION_BUS_ADDRESS \
   cros-nested
 ```
 
-Sem `CROS_FORCE_SOFTWARE_RENDERING=1` o contexto de GPU aninhado
-falha e o Ash aborta na inicialização de display — é o ambiente de
-teste, não a instalação. Em hardware real (DRM direto) isso não se
-aplica.
+Without `CROS_FORCE_SOFTWARE_RENDERING=1`, the nested GPU context fails and Ash
+aborts during display init. This is a test setup, not part of the installation.
+On real hardware (direct DRM) it does not apply.
 
-## Problemas comuns
+## Common problems
 
-- `error while loading shared libraries: libasound.so.2` — faltou
-  `libasound2t64` (passo 1).
-- `apt` recusa instalar `elogind` ao lado do systemd padrão — esperado
-  nesta distro: use o `systemd-logind` que já está instalado; `elogind`
-  é só para installs sem systemd.
-- Tela preta/sem seat — usuário fora dos grupos `video input`, ou
-  `seatd`/`systemd-logind` parados: `systemctl status seatd systemd-logind`.
-- Sem som — `cros-audio status` e o PipeWire do sistema em pé.
-- App X11 antigo não abre — esperado no Debian 13 (sem
-  `xwayland-satellite` empacotado); rode o app em X11 nativo da distro
-  ou aguarde o pacote.
+- `error while loading shared libraries: libasound.so.2`: `libasound2t64` is
+  missing (step 1).
+- `apt` refuses to install `elogind` alongside the default systemd. This is
+  expected on this distro. Use the `systemd-logind` that is already installed.
+  `elogind` is only for installs without systemd.
+- Black screen or no seat: your user is not in the `video input` groups, or
+  `seatd` or `systemd-logind` is not running. Check with
+  `systemctl status seatd systemd-logind`.
+- No sound: check `cros-audio status` and make sure the system PipeWire is running.
+- Older X11 app does not open: expected on Debian 13, since
+  `xwayland-satellite` is not packaged. Run the app on the distro's native X11,
+  or wait for the package.

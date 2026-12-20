@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Aplica o mapa de renomeação em conteúdo e nomes de arquivo.
+"""Applies the rename map to file contents and file names.
 
-Uso: rename.py apply <path>
+Usage: rename.py apply <path>
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ MAP_FILE = Path(__file__).with_name("rename-map.tsv")
 
 
 def load_map(path: Path = MAP_FILE) -> list[tuple[str, str]]:
-    """Lê o TSV `de\\tpara`, do mais longo para o mais curto."""
+    """Reads the TSV `old\\tnew`, longest first."""
     entries: list[tuple[str, str]] = []
     with open(path, encoding="utf-8") as handle:
         for line in handle:
@@ -34,7 +34,7 @@ def _rename_line(text: str, entries: list[tuple[str, str]]) -> str:
 
 
 def rename_text(text: str, patch: bool = False) -> str:
-    """Reescreve `text` pelo mapa. Com patch=True, preserva `From:`."""
+    """Rewrites `text` through the map. With patch=True, `From:` lines are kept."""
     entries = load_map()
     if patch:
         return "".join(
@@ -67,7 +67,7 @@ def _rename_path(path: Path, entries: list[tuple[str, str]]) -> None:
 
 
 def apply(root: Path) -> None:
-    """Reescreve conteúdo e nomes sob `root`, in-place (pula `.git`)."""
+    """Rewrites contents and names under `root` in place (skips `.git`)."""
     entries = load_map()
     root = Path(root)
     if root.is_file():
@@ -86,7 +86,7 @@ def apply(root: Path) -> None:
 
 def main(argv: list[str]) -> int:
     if len(argv) != 3 or argv[1] != "apply":
-        print("uso: rename.py apply <path>", file=sys.stderr)
+        print("usage: rename.py apply <path>", file=sys.stderr)
         return 1
     apply(Path(argv[2]))
     return 0

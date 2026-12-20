@@ -1,129 +1,114 @@
-# Manutenção de patches — Cros Ash
+# Patch maintenance: Cros Ash
 
-Série em `cros-shell/patches/SERIES` (144 linhas): faixas
-`neolacros/` + `cros/` + `aurade/` (+ `cros/` intercalados
-como pré-requisitos). Pin: Chromium `160.0.8177.0`.
+Series in `cros-shell/patches/SERIES` (144 lines): lanes `neolacros/` + `cros/` +
+`aurade/`, plus `cros/` patches interleaved as prerequisites. Pin: Chromium
+`160.0.8177.0`.
 
-## 1. Faixas (lanes)
+## 1. Lanes
 
-- `neolacros/` — 15 patches base, verbatim do neo-lacros
-  160 (DRM/libseat, exo, SNI, notificações, publisher xdg,
-  shell-only, kimpanel, display, runtime tolerante).
-- `aurade/` — 119 complementos do AuraDE, rebaseados de
-  `158.0.8115.0` para 160 (contas/OOBE/login, Files, lock,
-  pontes, settings, display). Renomeados p/ marca Cros.
-- `cros/` — 10 patches: substitutos neutros (de NEO 0004 e
-  0010; de AUR 0015, 0024, 0051) + novos exigidos pelo
-  build (0011–0014, 0016). Posição importa: 0015 antes de
-  0032; 0051 antes de 0054; 0024 antes de 0131.
-- `musl/` — pós-MVP: **não existe** (sem dir, sem
-  `SERIES.musl`); virá do cports `main/chromium`.
+- `neolacros/`: 15 base patches, verbatim from neo-lacros 160 (DRM/libseat, exo,
+  SNI, notifications, xdg publisher, shell-only, kimpanel, display, tolerant
+  runtime).
+- `aurade/`: 119 add-ons from AuraDE, rebased from `158.0.8115.0` to 160
+  (accounts, OOBE, login, Files, lock, bridges, settings, display). Renamed to the
+  Cros brand.
+- `cros/`: 10 patches. These are neutral replacements (for NEO 0004 and 0010, and
+  for AUR 0015, 0024, and 0051) plus new patches the build requires (0011 to 0014,
+  and 0016). Order matters: 0015 before 0032, 0051 before 0054, and 0024 before 0131.
+- `musl/`: post-MVP, and **does not exist yet** (no directory, no `SERIES.musl`).
+  It will come from cports `main/chromium`.
 
-## 2. Classes de triagem (`TRIAGE.md`)
+## 2. Triage classes (`TRIAGE.md`)
 
-177 itens (17 neo-lacros + 160 AuraDE), julgados por
-arquivos+hunks, não por nomes:
+177 items (17 neo-lacros + 160 AuraDE), judged by files and hunks, not by names:
 
-| Classe | N | O quê |
+| Class | N | What |
 |---|---|---|
 | base | 15 | NEO 0001–0003, 0005–0009, 0011–0017 |
-| complemento | 119 | AuraDE mantidos (lista em TRIAGE.md) |
+| add-on | 119 | AuraDE kept (list in TRIAGE.md) |
 | cros | 11 | NEO 0004, 0010; AUR 0015, 0024, 0033, 0035, 0051, 0096, 0129, 0139, 0140 |
-| fora | 32 | Duplicatas do NEO, via crostini+weston, weston.ini, IA local, Android 0143–0159 (exceto 0154/0159, genéricos) |
+| out | 32 | NEO duplicates, via crostini+weston, weston.ini, local AI, Android 0143–0159 (except 0154/0159, which are generic) |
 
-Descartes principais: 0037=NEO 0006, 0128=NEO 0005,
-0021+9 filhos=NEO 0007 por outra via (+weston+pacman-db);
-0026 top-shelf e 0123 fora do MVP.
+Main discards: 0037 = NEO 0006; 0128 = NEO 0005; 0021 plus its 9 children =
+NEO 0007 by another route (+ weston + pacman-db). 0026 (top shelf) and 0123 are
+out of MVP.
 
-## 3. Mapa de renome + brand-gate
+## 3. Rename map and brand-gate
 
-`tools/rename-map.tsv` tem 12 linhas (ex.:
-`org.aurade.`→`org.cros.`, `AURADE_`→`CROS_`,
-`chromiumos-ash`→`cros-shell`, `AuraDE`→`Cros` + variantes
-`AuraDe/auraDe/Aurade/AURADE`). `rename.py apply` reescreve
-conteúdo e nomes de arquivo do mais longo p/ o mais curto
-e **nunca toca cabeçalhos `From:`**. `brand-gate.sh` acusa
-`aurade|pacman|archlinux|chromiumos-ash` (case-insensitive)
-exceto em NOTICE, attribution.md, TRIAGE.md,
-rename-map.tsv, linhas `From:` e de crédito, e globs de
-`.brand-gate-ignore` (hoje: só `patches/SERIES*`).
+`tools/rename-map.tsv` has 12 lines (for example, `org.aurade.` → `org.cros.`,
+`AURADE_` → `CROS_`, `chromiumos-ash` → `cros-shell`, and `AuraDE` → `Cros` plus
+the variants `AuraDe`, `auraDe`, `Aurade`, and `AURADE`). `rename.py apply`
+rewrites content and file names, longest match first, and **never touches
+`From:` headers**. `brand-gate.sh` flags `aurade|pacman|archlinux|chromiumos-ash`
+(case-insensitive), except in NOTICE, attribution.md, TRIAGE.md, rename-map.tsv,
+`From:` and credit lines, and the globs in `.brand-gate-ignore` (currently only
+`patches/SERIES*`).
 
-## 4. Método de rebase (usado em R1/R2/R3)
+## 4. Rebase method (used in R1, R2, and R3)
 
-1. Reset do src ao `cros-baseline`; aplicar em ordem
-   SERIES com `git apply --3way` + **1 commit por patch**.
-2. FAIL: `git apply --reject`, edição manual dos `.rej`,
-   commit; `.patch` **regenerado do diff do commit**
-   (`git diff` pai..filho + `git apply --check --reverse`
-   por patch), preservando o formato — os rebaseados são
-   plain diff, sem `From:`; se houver `From:`, mantê-lo.
-3. Verificar: `check-series.sh --keep-going` até 0 FAIL +
-   `brand-gate.sh` exit 0. Resultado: 87/49 → 104/33 (R1)
-   → 120/18 (R2) → 139/0 (R3).
-4. Cabeças de cadeia primeiro: um FAIL resolvido libera N
-   (cadeias Files 0051→0054→…, main_parts/dbus 0058→…,
-   display 0027→…, 0032→0034/0052/0159).
+1. Reset src to `cros-baseline`. Apply the patches in SERIES order with
+   `git apply --3way`, with **one commit per patch**.
+2. On FAIL: run `git apply --reject`, edit the `.rej` files by hand, and commit.
+   The `.patch` is **regenerated from the commit's diff** (`git diff` parent..child,
+   plus `git apply --check --reverse` for each patch), keeping the original format.
+   Rebased patches are plain diffs with no `From:` header. If a patch has a
+   `From:` header, keep it.
+3. Verify: `check-series.sh --keep-going` until there are 0 FAIL, and
+   `brand-gate.sh` exits 0. Results: 87/49 → 104/33 (R1) → 120/18 (R2) → 139/0 (R3).
+4. Fix chain heads first. Fixing one FAIL unblocks N others. Examples: the Files
+   chain 0051 → 0054 → …, the main_parts/dbus chain 0058 → …, the display chain
+   0027 → …, and 0032 → 0034/0052/0159.
 
-## 5. Regras
+## 5. Rules
 
-- **Não mudar comportamento neolacros**: faixa `neolacros/`
-  só recebe fix de compilação mínimo (0001, 0003 no T4);
-  overlaps documentados em TRIAGE (0112 = só fallback sob
-  o matching NEO; 0117 = manager real no lugar do stub).
-- **Fix de escopo mínimo**: re-ancorar, adicionar include
-  ou dep que sumiu no 160; nada de refatorar o entorno.
-- **Flags globais só com justificativa** (ex.: dep GN nova
-  porque o bloco perdeu a dep no 160 — 0104 `//ui/gfx`,
-  0108 `//ui/base`).
-- **SOLTAR hunks** de Weston/Crostini/pacman/IA e de
-  pré-requisito `fora`; pré-req ausente vira reescrita sem
-  o contexto dele (nunca reintroduzir o patch fora).
-- Fixes de build vão em `.patch` (1 commit por patch) +
-  `cros-fix` no topo do src (append-only; o build.sh
-  tolera extras).
+- **Do not change neolacros behavior.** The `neolacros/` lane takes only minimal
+  build fixes (0001 and 0003 in T4). Overlaps are documented in TRIAGE (0112 is a
+  fallback only under NEO matching. 0117 uses the real manager in place of the stub).
+- **Minimal-scope fixes.** Re-anchor, or add an include or dep that disappeared
+  in 160. Do not refactor the surrounding code.
+- **Global flags only with a justification.** For example, a new GN dep because
+  the block lost it in 160 (0104 `//ui/gfx`, 0108 `//ui/base`).
+- **DROP hunks** from Weston, Crostini, pacman, and AI, and from `out`
+  prerequisites. A missing prerequisite becomes a rewrite without its context.
+  Never reintroduce an out-of-scope patch.
+- Build fixes go in `.patch` files (one commit per patch), plus `cros-fix` at the
+  top of src. The file is append-only, and build.sh tolerates extras.
 
-## 6. Commits fix(160) — todos, com o porquê
+## 6. fix(160) commits: all of them, with the reason
 
-Pré-passada (9): `4945824` cros/0011 — bindgen/Crubit fora
-da regra do toolchain não viam headers do nix;
-`0847323` neo/0003 — `struct libseat*` cru vira `raw_ptr`
-(plugin chromium-rawptr); `963cca6` cros/0024 — `callback.h`,
-`friend NoDestructor` e `BindPostTask(...).Run(suspending)`;
-`6654ee2` cros/0012 — metagen soma `-isystem` do nix e
-descarta flags que o libclang 21 desconhece; `c7a0631`
-cros/0013 — `CameraPortal` indefinido no link, novo alvo
-sem `thread_linux`; `9481094` aurade/0027 — drop do `case
-kTop` (não existe no 160); `ba78cb0` cros/0014 — config
-`:gio` sob chromeos+pipewire; `9a75c1b` aurade/0027 —
-`declare` que faltava (TS2564); `a75da9c` cros/0014 — mesmo
-`:gio` no alvo remoting common.
+Pre-pass (9): `4945824` cros/0011: bindgen/Crubit, outside the toolchain rule,
+could not see the nix headers. `0847323` neo/0003: a raw `struct libseat*`
+becomes a `raw_ptr` (chromium-rawptr plugin). `963cca6` cros/0024: `callback.h`,
+`friend NoDestructor`, and `BindPostTask(...).Run(suspending)`. `6654ee2`
+cros/0012: metagen adds nix `-isystem` and drops flags that libclang 21 does not
+know. `c7a0631` cros/0013: `CameraPortal` was undefined at link time, and the new
+target has no `thread_linux`. `9481094` aurade/0027: drops `case kTop`, which does
+not exist in 160. `ba78cb0` cros/0014: `:gio` config under chromeos+pipewire.
+`9a75c1b` aurade/0027: a missing `declare` (TS2564). `a75da9c` cros/0014: the same
+`:gio` on the remoting common target.
 
-Lote da passada 1 (8): `41b53c6` neo/0001 —
-`flat_set<wl_resource*>` vira `flat_set<raw_ptr<…>>`;
-`faab84d` aurade/0112 — rederiva `primary_account_id` da
-sessão; `d42b00d` aurade/0017 — enumerador virou
-`kNewForegroundTab`; `dcc1adf` aurade/0008 — include
-`profile.h`; `dc01883` aurade/0011 — include
-`profile_manager.h`; `8c2d3fe` cros/0015 — `GetVar` virou
-`optional<string>`; `a43cb69` cros/0014 — mesmo `:gio` no
-`it2me:common` (+import webrtc.gni); `9fff7e8` cros/0016
-(novo) — `//third_party/fontconfig` nos deps de
-`language_packs` (upstream escapa via sysroot). Relacionados
-(sem prefixo fix): `211037d` (+3 scripts closure no
-lite-restore) e `d594a69` (`copy_dep` não morre em .pak).
+Pass 1 batch (8): `41b53c6` neo/0001: `flat_set<wl_resource*>` becomes
+`flat_set<raw_ptr<…>>`. `faab84d` aurade/0112: re-derives `primary_account_id`
+from the session. `d42b00d` aurade/0017: the enumerator became `kNewForegroundTab`.
+`dcc1adf` aurade/0008: adds include `profile.h`. `dc01883` aurade/0011: adds
+include `profile_manager.h`. `8c2d3fe` cros/0015: `GetVar` became
+`optional<string>`. `a43cb69` cros/0014: the same `:gio` on `it2me:common` (plus
+import of webrtc.gni). `9fff7e8` cros/0016 (new): `//third_party/fontconfig` in
+the deps of `language_packs` (upstream gets it from the sysroot). Related commits
+without the fix prefix: `211037d` (plus three closure scripts in lite-restore),
+and `d594a69` (`copy_dep` does not die on .pak).
 
-## 7. Como subir o Chromium (bump)
+## 7. How to bump Chromium
 
-Procedimento (Task 10 do plano): trocar o pin em
-`pins/` → `fetch-src.sh` (novo baseline) →
-`check-series.sh glibc|musl --keep-going` → rebase por
-faixa com o método do §4 → `brand-gate` → builds +
-`smoke.sh` de cada sabor → smokes de pacote. Patches novos
-do AuraDE entram por diff da SERIES upstream + triagem
-(classes do §2); patches musl novos vêm do cports
-`main/chromium`. Validar a seco contra o pin atual deve ser
-no-op.
+Procedure (Task 10 of the plan):
 
+1. Change the pin in `pins/`.
+2. Run `fetch-src.sh` (new baseline).
+3. Run `check-series.sh glibc|musl --keep-going`.
+4. Rebase each lane with the method in §4.
+5. Run `brand-gate`.
+6. Build each flavor and run its `smoke.sh`, then run the package smokes.
 
-
-
+New AuraDE patches come in through a diff of the upstream SERIES plus triage
+(classes in §2). New musl patches come from cports `main/chromium`. A dry run
+against the current pin should be a no-op.

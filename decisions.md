@@ -1,53 +1,51 @@
-# Decisões — Cros (ledger + spec)
+# Decisions: Cros (ledger and spec)
 
-Toda linha `Ruling:` do ledger (`progress.md`) e toda
-decisão do autor na spec, com data e motivo. "Orquestrador"
-= Opus (planeja/orquestra/revisa); "autor" = dono do
-projeto; "usuário" = idem nas escolhas de produto.
+Every `Ruling:` line in the ledger (`progress.md`) and every author decision in
+the spec, with date and reason. "Orchestrator" means Opus (plans, orchestrates,
+reviews). "Author" is the project owner. "User" means the same person when the
+decision is about the product.
 
-| Data | Decisão | Quem | Por quê | Custo se errado |
+| Date | Decision | Who | Why | Cost if wrong |
 |---|---|---|---|---|
-| 17/12 | Workspace = 5 git repos; T1+T2 num agente só, direto em Repos/ | orquestrador | Tarefas minúsculas e sequenciais | Refazer arquivos pequenos |
-| 17/12 | Base híbrida: neo-lacros 160 (DRM/libseat, sem Weston) + complementos AuraDE | usuário (A) | Mais nova, mais leve, completa | Rebase 158→160 desperdiçado |
-| 17/12 | Compositor hospedeiro (Smithay/Weston/labwc) permitido como plano B | usuário | Saída se o DRM direto falhar no essencial | Nenhum (é opção) |
-| 17/12 | MVP = glibc; musl pós-MVP | autor | Entregar o caminho crítico primeiro | Reordenar tasks |
-| 17/12 | Tema Cros ativo só na sessão Cros | autor | Não mexer nas outras sessões | Reordenar tasks |
-| 17/12 | Nada pré-compilado; tudo do fonte | orquestrador | Reprodutibilidade e confiança no pin | Reordenar tasks |
-| 17/12 | Só `xwayland-satellite`; sem sommelier | orquestrador | 1 processo, simples, testado | Reordenar tasks |
-| 17/12 | Sem daemons platform2; QoL "funciona ao instalar" | orquestrador | Prioridade a instalar-e-usar | Reordenar tasks |
-| 17/12 | NetworkManager e PipeWire são dependências obrigatórias | autor | Rede e áudio reais via pontes | Refazer pontes p/ outro backend |
-| 17/12 | Contas = usuários Linux padrão; greeter próprio pós-MVP | autor | Sessão funciona em qualquer DM já | Retrabalho de login/OOBE |
-| 17/12 | IBus/fcitx5/CJK fora do MVP | autor | Layout + compose bastam | Reabrir escopo de IME |
-| 17/12 | Vale a licença declarada do neo-lacros (BSD-3), sem bloqueio | autor | PKGBUILDs declaram BSD-3; crédito no NOTICE | Remover código se autor contestar |
-| 17/12 | Seguir em `t3-triage` sem worktree nova (T3 e T4) | orquestrador | Linha já fora do main; continua | Mover 1 commit / commits p/ branch própria |
-| 17/12 | Shell scripts sem suite TDD commitada | orquestrador | Verificação = runs reais; repo sem harness | Sem regressão automática |
-| 17/12 | Mapa estendido com variantes AuraDe/auraDe/Aurade/AURADE | orquestrador | Corpus exige; mapa era "mínimo" | Renome futuro inconsistente (baixo) |
-| 17/12 | `.brand-gate-ignore` temporário p/ 0032+0034 e `SERIES*` | orquestrador | Hunks SOLTAR não podem ser editados; manifesto lista faixa | Gate cego p/ 2 arquivos / SERIES (baixo) |
-| 17/12 | Out dir fora do src (`Build/out-glibc`) | orquestrador | Padrão do PKGBUILD neo-lacros | Re-gen dentro do src |
-| 17/12 | Toolchain = clang+rust pré-compilados do Chromium + deps nix | orquestrador | Hermético onde importa, sistema onde não | Trocar p/ clang do nixpkgs |
-| 18/12 | Fixes em `.patch` (1 commit/patch) + `cros-fix` no topo do src | orquestrador | Append-only; build.sh tolera extras; check-series destruiria o src | Rebase manual dos 8 |
-| 18/12 | Skrifa FAILED tratado como transiente sob `-j20` | orquestrador | Rebuild isolado OK sem mudança | 1 passada perdida se reaparecer |
-| 18/12 | Build dev só valida patches; pacote exige release com sysroot portátil | orquestrador | Binário dev tem interpretador /nix/store | Binário que não roda fora do NixOS |
-| 18/12 | Ash + navegador = pacote único `cros-shell` (sem cirurgia Lumen) | autor | Separar exigiria fork do Chromium | Manter fork próprio p/ separar |
-| 18/12 | Modo só-shell ligado por padrão (`CROS_SHELL_ONLY=1`) | autor | Ash não abre nem restaura o navegador | Mudar default na sessão |
-| 18/12 | Links/arquivos abrem no app padrão da distro (`xdg-open`) | autor | Navegadores como apps nativos | Portar handlers próprios |
-| 18/12 | Apps de 1ª classe incl. Flatpak (`XDG_DATA_DIRS` + portais) | autor | Launcher/shelf cobrem tudo instalado | Launcher incompleto |
-| 18/12 | KibaOS/Lumen = plano B, só se o piloto estourar os 4 GB | autor | Corte remove exo/WebUI que o Cros mantém | Trocar base e perder Files/login |
-| 18/12 | Apagar árvores dev (`out-glibc`, `dest-glibc`, `src-160`) após o release passar | usuário | Disco; dev já cumpriu o papel | Recriar do tarball (~1h) |
-| 18/12 | Integração com o sistema = um padrão Linux genérico; PAM faz `include login` | usuário | Uma regra p/ todas as distros | Distro sem `/etc/pam.d/login` precisa override documentado |
-| 18/12 | OOBE só no primeiro boot; sistema instalado entra direto na sessão | autor (spec) | Instalado não é novo; `CROS_FIRST_BOOT=1` mostra o completo | Religar OOBE onde fizer falta |
-| 18/12 | Esconder Play Store/ARC + descoberta estilo loja quando ARC desligado | usuário | Sem Google Play, sem vitrine de loja | Reexibir se o ARC um dia entrar |
-| 18/12 | Nome exibido = GECOS ou login, nunca `@local.cros` visível; id interno mantido | usuário | Id é chave de perfil, não nome de gente | Renomear onde o id vazar |
-| 18/12 | Account id = `USER@hostname` gravado no 1º login (revogada no mesmo dia) | usuário | Id legível ligado à máquina | Perfil novo se o arquivo sumir |
-| 18/12 | Formato do account id EM ABERTO (hostname × escolha no boas-vindas × hash estável) | usuário | Decisão apodrece se apressada; decidir em brainstorming | Troca de formato migra perfil |
-| 18/12 | Sem autostart via `~/.bash_profile`; boot direto só via greeter (Task 11) | usuário | Workaround em dotfile não é login | MVP = TTY + `cros-session` até lá |
-| 18/12 | Cros não entrega navegador: esconder do launcher/shelf; links no padrão da distro via xdg | usuário | Motor sem codecs é navegador ruim; base do shell segue | Portar handlers próprios |
-| 18/12 | Arquivos do usuário = pastas XDG/FHS reais; capturas em `Pictures/Screenshots` | usuário | Nada do usuário preso no perfil | Migrar o que ficar p/ trás |
-| 18/12 | Task 11: sessão sem TTY controlador, `SIGINT` ignorado, sair só pelo menu | usuário | `Ctrl+C` no TTY mata a sessão hoje | Manter contenção documentada até lá |
-| 18/12 | Teste em container com PipeWire+WirePlumber próprios (runtime privado), nunca o do host | usuário | Ash sob teste mutou o Plasma do host | Assumir vazamento até o fix fechar |
-| 19/12 | Neutralidade reafirmada: não escolhe, não recomenda, não embarca navegador; docs e UI sem marca | usuário | Evita licença/codecs | Revisar texto que citar marca |
-| 19/12 | Autorização p/ testar à vontade com o usuário dormindo (inclui instalar `_N` no Bluebird) | usuário | Piloto não para de madrugada | Reverter pacote se quebrar o uso |
-| 19/12 | Escopo = horizontes "MVP polish" + "Desktop completo"; Distro depois; id de conta com o autor | usuário | Distro precisa de opinião do autor | Reabrir horizonte Distro na hora |
-| 19/12 | SEM loja de nenhum tipo (nem atalho "Software"); relatório de hardware sob demanda | usuário | Loja não é papel do shell | Revogar a linha P2 do roadmap que previa o atalho |
-
-
+| 17/12 | Workspace = 5 git repos; T1+T2 in one agent, directly in Repos/ | orchestrator | Tiny, sequential tasks | Redo small files |
+| 17/12 | Hybrid base: neo-lacros 160 (DRM/libseat, no Weston) + AuraDE add-ons | user (A) | Newer, lighter, complete | 158→160 rebase wasted |
+| 17/12 | Host compositor (Smithay/Weston/labwc) allowed as plan B | user | Exit if direct DRM fails on essentials | None (it is an option) |
+| 17/12 | MVP = glibc; musl after MVP | author | Ship the critical path first | Reorder tasks |
+| 17/12 | Cros theme active only in the Cros session | author | Leave other sessions alone | Reorder tasks |
+| 17/12 | Nothing precompiled; everything built from source | orchestrator | Reproducibility and trust in the pin | Reorder tasks |
+| 17/12 | Only `xwayland-satellite`; no sommelier | orchestrator | One process, simple, tested | Reorder tasks |
+| 17/12 | No platform2 daemons; QoL "works on install" | orchestrator | Priority on install-and-use | Reorder tasks |
+| 17/12 | NetworkManager and PipeWire are required dependencies | author | Real network and audio through bridges | Rewrite bridges for another backend |
+| 17/12 | Accounts = standard Linux users; own greeter after MVP | author | Session already works with any display manager | Login and OOBE rework |
+| 17/12 | IBus/fcitx5/CJK out of MVP | author | Layout and compose are enough | Reopen IME scope |
+| 17/12 | neo-lacros declared license (BSD-3) is fine, no blocker | author | PKGBUILDs declare BSD-3; credit in NOTICE | Remove code if the author objects |
+| 17/12 | Continue on `t3-triage` without a new worktree (T3 and T4) | orchestrator | Line already off main; keep going | Move 1 commit / commits to their own branch |
+| 17/12 | Shell scripts without a committed TDD suite | orchestrator | Verification = real runs; repo has no harness | No automatic regression check |
+| 17/12 | Map extended with AuraDe/auraDe/Aurade/AURADE variants | orchestrator | The corpus needs them; the map was "minimal" | Inconsistent future rename (low) |
+| 17/12 | Temporary `.brand-gate-ignore` for 0032+0034 and `SERIES*` | orchestrator | DROP hunks cannot be edited; the manifest lists the range | Gate blind for 2 files / SERIES (low) |
+| 17/12 | Out dir outside src (`Build/out-glibc`) | orchestrator | neo-lacros PKGBUILD pattern | Re-gen inside src |
+| 17/12 | Toolchain = Chromium's prebuilt clang and rust + nix deps | orchestrator | Hermetic where it matters, system where it does not | Switch to nixpkgs clang |
+| 18/12 | Fixes as `.patch` files (1 commit per patch) + `cros-fix` on top of src | orchestrator | Append-only; build.sh tolerates extras; check-series would destroy src | Manual rebase of the 8 |
+| 18/12 | Skrifa FAILED treated as transient under `-j20` | orchestrator | Isolated rebuild passes with no change | 1 pass lost if it reappears |
+| 18/12 | Dev build only validates patches; the package requires a release with a portable sysroot | orchestrator | Dev binary has a /nix/store interpreter | Binary that does not run outside NixOS |
+| 18/12 | Ash + browser = single `cros-shell` package (no Lumen surgery) | author | Splitting would require a Chromium fork | Maintain our own fork to split |
+| 18/12 | Shell-only mode on by default (`CROS_SHELL_ONLY=1`) | author | Ash neither opens nor restores the browser | Change the default in session |
+| 18/12 | Links and files open in the distro's default app (`xdg-open`) | author | Browsers as native apps | Port our own handlers |
+| 18/12 | First-class apps including Flatpak (`XDG_DATA_DIRS` + portals) | author | Launcher and shelf cover everything installed | Incomplete launcher |
+| 18/12 | KibaOS/Lumen = plan B, only if the pilot exceeds 4 GB | author | The cut removes the exo/WebUI that Cros keeps | Switch base and lose Files/login |
+| 18/12 | Delete dev trees (`out-glibc`, `dest-glibc`, `src-160`) after the release passes | user | Disk; dev has served its purpose | Recreate from tarball (~1h) |
+| 18/12 | Integration with the system = one generic Linux pattern; PAM does `include login` | user | One rule for all distros | A distro without `/etc/pam.d/login` needs a documented override |
+| 18/12 | OOBE only on first boot; an installed system goes straight to the session | author (spec) | An installed system is not new; `CROS_FIRST_BOOT=1` shows the full flow | Re-enable OOBE where needed |
+| 18/12 | Hide Play Store/ARC and store-style discovery when ARC is off | user | No Google Play, no store storefront | Show it again if ARC ever comes in |
+| 18/12 | Display name = GECOS or login, never `@local.cros` visible; internal id kept | user | The id is a profile key, not a person's name | Rename wherever the id leaks |
+| 18/12 | Account id = `USER@hostname`, written on first login (revoked the same day) | user | Readable id tied to the machine | New profile if the file disappears |
+| 18/12 | Account id format OPEN (hostname × choice at welcome × stable hash) | user | A rushed decision goes bad; decide in brainstorming | Changing the format migrates the profile |
+| 18/12 | No autostart via `~/.bash_profile`; direct boot only through the greeter (Task 11) | user | A dotfile workaround is not a login | MVP = TTY + `cros-session` until then |
+| 18/12 | Cros does not ship a browser: hide it from launcher/shelf; links go to the distro default via xdg | user | An engine without codecs is a poor browser; the shell base stays | Port our own handlers |
+| 18/12 | User files = real XDG/FHS folders; screenshots in `Pictures/Screenshots` | user | Nothing of the user's is stuck in the profile | Migrate whatever is left behind |
+| 18/12 | Task 11: session without a controlling TTY, `SIGINT` ignored, exit only from the menu | user | `Ctrl+C` on the TTY kills the session today | Keep the documented containment until then |
+| 18/12 | Test in a container with its own PipeWire and WirePlumber (private runtime), never the host's | user | The Ash test session changed the host's Plasma | Assume a leak until the fix is in |
+| 19/12 | Neutrality reaffirmed: no choosing, no recommending, no bundled browser; docs and UI without brands | user | Avoids license and codec problems | Review any text that names a brand |
+| 19/12 | Permission to test freely while the user sleeps (includes installing `_N` on the Bluebird) | user | The pilot does not stop overnight | Revert the package if it breaks use |
+| 19/12 | Scope = "MVP polish" and "Full desktop" horizons; Distro later; account id decided by the author | user | The distro needs the author's opinion | Reopen the Distro horizon immediately |
+| 19/12 | NO store of any kind (not even a "Software" shortcut); hardware report on demand | user | A store is not the shell's job | Revoke the roadmap P2 line that planned the shortcut |

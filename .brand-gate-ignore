@@ -5,7 +5,7 @@ build-notes.md
 decisions.md
 patch-maintenance.md
 timeline.md
-specs/piloto-bluebird.md
-pilot/licoes-labs.md
-# Guia Arch: comandos literais do gerenciador de pacotes da distro.
+specs/bluebird-pilot.md
+pilot/labs-lessons.md
+# Arch guide: literal package manager commands for the distro.
 install/arch.md

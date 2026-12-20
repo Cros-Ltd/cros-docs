@@ -19,9 +19,7 @@ python3 -m pytest tools/ -q
 
 ## Writing rules
 
-- Product tone is pt-BR + EN where the document is bilingual (see
-  `ROADMAP.md`); install guides and specs follow the existing language of
-  each file.
+- Write documentation in English.
 - Cros is a Linux desktop for any PC. Never call Cros or its users
   "Chromebook"; that word is only for real Chromebook hardware.
 - Never name or recommend a browser. Links/files open with the distro
@@ -78,7 +76,7 @@ Cros keeps upstream attribution visible and product naming clean:
   logind/elogind, NetworkManager, PipeWire, PAM `include login`). Distro
   specifics only when unavoidable, documented in cros-docs.
 - Session/container tests must use a private runtime dir
-  (`cros-nested` default) with their own PipeWire — never touch the host
+  (`cros-nested` default) with their own PipeWire. Never touch the host
   `/run/user/1000` audio stack.
 - Never commit secrets, tokens, passwords, private IPs, personal hostnames,
   or personal home paths.

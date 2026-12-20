@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Gate de marca: lista ocorrências de termos proibidos e sai com 1.
-# Uso: brand-gate.sh <path...>
+# Brand gate: lists occurrences of forbidden terms and exits with 1.
+# Usage: brand-gate.sh <path...>
 set -u
 
 if [ "$#" -eq 0 ]; then
-  echo "uso: $0 <path...>" >&2
+  echo "usage: $0 <path...>" >&2
   exit 1
 fi
 
-# Montado por concatenação para o script não acusar a si mesmo.
+# Assembled by concatenation so the script does not flag itself.
 pattern='aura'"de"'|pacm'"an"'|archlin'"ux"'|chromium'"os-ash"
-# Crédito de atribuição: linha com este link é sempre permitida (idem).
+# Attribution credit: a line with this link is always allowed, too.
 credit='github.com/Cam396/au'"rade"
 fail=0
 
 for target in "$@"; do
-  # Ignores: o do alvo e os de subdiretórios (um por repo, se houver).
+  # Ignores: the target's own file and those in subdirectories (one per repo, if any).
   ignore_files=()
   if [ -d "$target" ]; then
     while IFS= read -r ig; do
@@ -23,7 +23,7 @@ for target in "$@"; do
     done < <(find "$target" -name '.brand-gate-ignore' -not -path '*/.git/*' 2>/dev/null || true)
   fi
 
-  # Expande cada glob do ignore para caminhos absolutos.
+  # Expands each ignore glob to absolute paths.
   excluded=()
   if [ "${#ignore_files[@]}" -gt 0 ]; then
     for ig in "${ignore_files[@]}"; do
@@ -31,7 +31,7 @@ for target in "$@"; do
       while IFS= read -r line || [ -n "$line" ]; do
         case "$line" in ''|'#'*) continue ;; esac
         shopt -s nullglob globstar
-        # Glob intencional: $line vem do arquivo de ignore.
+        # Intentional glob: $line comes from the ignore file.
         # shellcheck disable=SC2086
         for match in "$igdir"/$line; do
           excluded+=("$(readlink -f "$match")")

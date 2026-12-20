@@ -8,9 +8,9 @@ automatic upstream security fixes.
 
 Start here:
 
-- [Roadmap](ROADMAP.md) — what works, known issues, what's missing, and
+- [Roadmap](ROADMAP.md): what works, known issues, what is missing, and
   how to help (`good-first-issue` / `help-wanted`).
-- Install: [minimum system](install/sistema-minimo.md) ·
+- Install: [minimum system](install/minimal-system.md) ·
   [Void](install/void.md) · [Arch](install/arch.md) ·
   [Fedora](install/fedora.md) · [Debian](install/debian.md)
 - [Build process](build-process.md) · [decisions](decisions.md) ·

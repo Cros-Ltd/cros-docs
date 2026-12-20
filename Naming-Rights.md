@@ -1,64 +1,67 @@
-Se o **Cros** for uma adaptação do Ash para Linux, eu manteria a correspondência entre os componentes originais e os novos nomes, sem fragmentar artificialmente o que já faz parte do Ash.
+If **Cros** is an adaptation of Ash for Linux, I would keep the mapping between the original components and the new names, and would not split up what is already part of Ash.
 
-## **Mapeamento Ash → Cros**
+## **Mapping Ash → Cros**
 
-| ChromeOS / Chromium   | Cros                | Função                        |
+| ChromeOS / Chromium   | Cros                | Function                      |
 | --------------------- | ------------------- | ----------------------------- |
-| Ash                   | **Cros Shell**      | Shell completo do desktop     |
-| Ash Shell             | Cros Shell          | Ambiente gráfico e integração |
-| Overview Mode         | Cros Overview       | Visão geral das janelas       |
-| Desks                 | Cros Desks          | Múltiplos desktops virtuais   |
-| Shelf                 | Cros Shelf          | Barra de tarefas              |
-| App Launcher          | Cros Launcher       | Inicializador de aplicativos  |
-| System Tray           | Cros Status         | Área de status e indicadores  |
-| Quick Settings        | Cros Quick Settings | Configurações rápidas         |
-| Notification Center   | Cros Notifications  | Central de notificações       |
-| Window Management     | Cros Windows        | Gerenciamento de janelas      |
-| Lock Screen           | Cros Lock           | Tela de bloqueio              |
-| Login Screen          | Cros Login          | Tela de autenticação          |
-| Wallpaper Controller  | Cros Wallpaper      | Papel de parede               |
-| Display Configuration | Cros Display        | Configuração de monitores     |
-| Accessibility         | Cros Accessibility  | Recursos de acessibilidade    |
-| Tablet Mode           | Cros Tablet         | Interface adaptável ao toque  |
+| Ash                   | **Cros Shell**      | Full desktop shell            |
+| Ash Shell             | Cros Shell          | Graphical environment and integration |
+| Overview Mode         | Cros Overview       | Window overview               |
+| Desks                 | Cros Desks          | Multiple virtual desktops     |
+| Shelf                 | Cros Shelf          | Taskbar                       |
+| App Launcher          | Cros Launcher       | App launcher                  |
+| System Tray           | Cros Status         | Status area and indicators    |
+| Quick Settings        | Cros Quick Settings | Quick settings                |
+| Notification Center   | Cros Notifications  | Notification center           |
+| Window Management     | Cros Windows        | Window management             |
+| Lock Screen           | Cros Lock           | Lock screen                   |
+| Login Screen          | Cros Login          | Login screen                  |
+| Wallpaper Controller  | Cros Wallpaper      | Wallpaper                     |
+| Display Configuration | Cros Display        | Display configuration         |
+| Accessibility         | Cros Accessibility  | Accessibility features        |
+| Tablet Mode           | Cros Tablet         | Touch-friendly interface      |
 
-## **Arquitetura sugerida**
+## **Suggested architecture**
 
 **Cros Shell**
 
-Desktop Shell / Ambiente completo
+Desktop shell, the full environment
 
 **Cros WM**
 
-Janelas e composição
+Windows and compositing
 
 **Cros Shelf**
 
-Barra de tarefas
+Taskbar
 
 **Cros Launcher**
 
-Aplicativos e busca
+Apps and search
 
 **Cros Overview**
 
-Visão geral
+Overview
 
 **Cros Status**
 
-Indicadores do sistema
+System indicators
 
 **Cros Notifications**
 
-Notificações
+Notifications
 
 **Cros Settings**
 
-Configurações
+Settings
 
 **Cros Session**
 
-Sessões e login
+Sessions and login
 
-**Uma distinção importante:** Ash é o shell integrado do ChromeOS, não uma coleção de aplicativos independentes. O Cros Shell deveria continuar sendo o componente principal, com os demais módulos como subsistemas internos.
+**Important distinction:** Ash is the integrated shell of ChromeOS, not a set of
+separate apps. Cros Shell should remain the main component, with the other
+modules as internal subsystems.
 
-Eu também manteria os nomes `Cros Shelf`, `Cros Overview` e `Cros Desks`, pois preservam a familiaridade conceitual com o ChromeOS sem reutilizar diretamente a marca.
+I would also keep the names `Cros Shelf`, `Cros Overview`, and `Cros Desks`.
+They keep the conceptual familiarity of ChromeOS without reusing the brand.

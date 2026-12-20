@@ -1,16 +1,15 @@
-# Cros no Fedora
+# Cros on Fedora
 
-Instalação pelo tarball release (`cros-160.0.8177.0-glibc-x86_64.tar.zst`)
-num Fedora x86_64 atual. Prova registrada em 2026-12-20: deps nativos +
-`install.sh` + sessão aninhada (weston headless + `cros-nested`,
-runtime privado) + app GTK abrindo pelo exo + `uninstall.sh` limpo.
-Ver `releases/v0.1.0-alpha.md`.
+Installs from the release tarball (`cros-160.0.8177.0-glibc-x86_64.tar.zst`) on
+current Fedora x86_64. Verified on 2026-12-20: native deps, `install.sh`, a
+nested session (headless weston + `cros-nested`, private runtime), a GTK app
+opening through exo, and a clean `uninstall.sh`. See `releases/v0.1.0-alpha.md`.
 
-O login1 vem do próprio `systemd` da distro; o `xwayland-satellite`
-é empacotado oficialmente. Nomes que diferem do óbvio: o pacote do
-Xwayland é `xorg-x11-server-Xwayland` e o do `xrdb` é só `xrdb`.
+login1 comes from the distro's own `systemd`. `xwayland-satellite` is packaged
+officially. Some package names differ from what you might expect: the Xwayland
+package is `xorg-x11-server-Xwayland`, and the `xrdb` package is just `xrdb`.
 
-## 1. Dependências de runtime
+## 1. Runtime dependencies
 
 ```sh
 sudo dnf install \
@@ -25,60 +24,59 @@ sudo dnf install \
   dejavu-sans-fonts zstd
 ```
 
-Notas:
+Notes:
 
-- `alsa-lib` é obrigatório: sem ele o `chrome` morre ao carregar
-  (`libasound.so.2` ausente) e a sessão nem sobe.
-- Links e arquivos abrem no app padrão da sua instalação (mimeapps);
-  o Cros não escolhe nem embarca navegador.
-- Sem outro desktop é o bastante; com outro desktop, a sessão Cros
-  aparece como entrada **Cros** no gerenciador de login.
+- `alsa-lib` is required. Without it, `chrome` dies on load
+  (`libasound.so.2` missing) and the session never starts.
+- Links and files open in the default app of your installation (mimeapps).
+  Cros does not choose or bundle a browser.
+- If you have no other desktop, that is enough. If you do, the Cros session
+  appears as a **Cros** entry in your login manager.
 
-## 2. Instalar o tarball
+## 2. Install the tarball
 
 ```sh
-# depois que o release v0.1.0-alpha estiver publicado:
+# after the v0.1.0-alpha release is published:
 curl -LO https://github.com/Cros-Ltd/cros-packaging/releases/download/v0.1.0-alpha/cros-160.0.8177.0-glibc-x86_64.tar.zst
 sha256sum cros-160.0.8177.0-glibc-x86_64.tar.zst
-# esperado: 536253a31205a62a6f77fb2b9a80a9336b5268f610d7438b3d6d44ae4ec1d347
+# expected: 536253a31205a62a6f77fb2b9a80a9336b5268f610d7438b3d6d44ae4ec1d347
 tar --zstd -xvf cros-160.0.8177.0-glibc-x86_64.tar.zst -C /tmp/cros
 cd /tmp/cros
 sudo ./install.sh
 /usr/lib/cros-shell/chrome --version   # Chromium 160.0.8177.0
 ```
 
-`--enable-services` só faz sentido no Void (runit); nas outras distros
-os helpers sobem como filhos da sessão (ou via unidades systemd dos
-exemplos em cros-helpers, a seu critério).
+`--enable-services` only applies to Void (runit). On other distros the helpers
+start as children of the session, or through the systemd units in the
+cros-helpers examples, as you prefer.
 
-## 3. Primeira sessão
+## 3. First session
 
-Num TTY, já como seu usuário (grupos `video audio input`):
+From a TTY, as your user (groups `video audio input`):
 
 ```sh
-sudo usermod -aG video,audio,input "$USER"   # se ainda não estiver neles
+sudo usermod -aG video,audio,input "$USER"   # if you are not in them yet
 cros-session
 ```
 
-Ou escolha **Cros** no gerenciador de login. Saia pelo menu do Ash —
-`Ctrl+C` no TTY encerra a sessão (limitação conhecida até o greeter
-próprio; ver ROADMAP).
+Or pick **Cros** in your login manager. Sign out from the Ash menu.
+`Ctrl+C` on the TTY ends the session. This is a known limitation until the
+dedicated greeter is in place (see ROADMAP).
 
-## 4. Remover
+## 4. Remove
 
 ```sh
-sudo ./uninstall.sh        # ou: sudo /usr/share/cros/uninstall.sh
+sudo ./uninstall.sh        # or: sudo /usr/share/cros/uninstall.sh
 ```
 
-Remove exatamente o que o manifesto em `/var/lib/cros/manifest`
-registrou. As dependências do sistema ficam (são padrão de qualquer
-desktop Linux).
+This removes exactly what the manifest at `/var/lib/cros/manifest` recorded.
+System dependencies stay installed, since any Linux desktop uses them.
 
-## 5. Testar sem ocupar a tela (aninhado)
+## 5. Test without taking over the screen (nested)
 
-Para provar a sessão sem DRM direto, rode aninhada com weston headless
-e runtime privado (áudio do host intocado — o PipeWire do teste é
-próprio, dentro do diretório privado):
+To check the session without direct DRM, run it nested under a headless weston
+with a private runtime. The host's audio is left alone. The test PipeWire runs
+inside the private directory.
 
 ```sh
 sudo dnf install weston wayland-utils
@@ -92,17 +90,16 @@ env -u DBUS_SESSION_BUS_ADDRESS \
   cros-nested
 ```
 
-Sem `CROS_FORCE_SOFTWARE_RENDERING=1` o contexto de GPU aninhado
-falha e o Ash aborta na inicialização de display — é o ambiente de
-teste, não a instalação. Em hardware real (DRM direto) isso não se
-aplica.
+Without `CROS_FORCE_SOFTWARE_RENDERING=1`, the nested GPU context fails and Ash
+aborts during display init. This is a test setup, not part of the installation.
+On real hardware (direct DRM) it does not apply.
 
-## Problemas comuns
+## Common problems
 
-- `error while loading shared libraries: libasound.so.2` — faltou
-  `alsa-lib` (passo 1).
-- Tela preta/sem seat — usuário fora dos grupos `video input`, ou
-  `systemd-logind` parado: `systemctl status systemd-logind`.
-- Sem som — `cros-audio status` e o PipeWire do sistema em pé.
-- Apps X11 não abrem — confira `xwayland-satellite` instalado e o log
-  da sessão em `~/.local/state/cros/`.
+- `error while loading shared libraries: libasound.so.2`: `alsa-lib` is missing
+  (step 1).
+- Black screen or no seat: your user is not in the `video input` groups, or
+  `systemd-logind` is not running. Check with `systemctl status systemd-logind`.
+- No sound: check `cros-audio status` and make sure the system PipeWire is running.
+- X11 apps do not open: confirm `xwayland-satellite` is installed and check the
+  session log in `~/.local/state/cros/`.
