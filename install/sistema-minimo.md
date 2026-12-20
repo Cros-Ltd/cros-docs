@@ -26,6 +26,25 @@ validado no piloto: **Bluebird** (Celeron N4000, 4 GB, eMMC 29 GB) com
 **Não precisa:** outro desktop, display manager, Weston, systemd, conta Google,
 daemons do ChromiumOS.
 
+## 1.5. Distros com prova registrada
+
+Provas em caixa limpa (deps nativas + tarball + sessão aninhada +
+app GTK pelo exo + remoção limpa), em 2026-12-20, para o release
+`v0.1.0-alpha`. Guias completos em `arch.md`, `fedora.md`, `debian.md`
+e `void.md` nesta pasta.
+
+| Distro | Caminho | login1/seat | xwayland-satellite | Estado |
+|---|---|---|---|---|
+| Void (glibc, runit) | pacote `.xbps` | elogind + libseat | empacotado | piloto em hardware real (Bluebird) |
+| Arch Linux | tarball | systemd (logind) + seatd | empacotado | prova de caixa PASS |
+| Fedora | tarball | systemd (logind) + libseat | empacotado | prova de caixa PASS |
+| Debian 13 | tarball | systemd (logind) + seatd/libseat1 | **não empacotado** (X11 sem ponte) | prova de caixa PASS com essa ressalva |
+
+O binário é o mesmo nos quatro casos (glibc, `GLIBC_2.25` no máximo);
+o que muda é o nome do pacote de cada peça. Sem `alsa-lib`
+(`libasound2t64` no Debian) o `chrome` não carrega — item obrigatório
+em qualquer distro.
+
 ## 2. Preparar uma Void mínima (base-system)
 
 Como root:
@@ -35,7 +54,7 @@ xbps-install -Syu xbps && xbps-install -Syu
 xbps-install -Sy elogind libseat libinput dbus NetworkManager \
   pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-gtk \
   xwayland-satellite xorg-server-xwayland nss gtk+3 \
-  mesa-dri vulkan-loader mesa-vulkan-intel intel-video-accel \
+  mesa-dri vulkan-loader mesa-vulkan-intel intel-video-accel alsa-lib \
   python3-dbus python3-gobject upower xrdb \
   dejavu-fonts-ttf noto-fonts-ttf
 

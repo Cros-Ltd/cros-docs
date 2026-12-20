@@ -1,6 +1,6 @@
 # Build glibc do Cros Ash — notas (160.0.8177.0)
 
-Host: BOOK3ULTRA (NixOS, x86_64, 20 cores, 30 GiB RAM). Src:
+Host: máquina de build NixOS (x86_64, 20 cores, 30 GiB RAM). Src:
 `Build/src-160-r1` (série `SERIES` aplicada via `check-series.sh`
 → 140 OK/0 FAIL). Out: `Build/out-glibc` (fora do src, como o
 PKGBUILD neo-lacros). Dest: `Build/dest-glibc`.

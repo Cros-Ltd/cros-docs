@@ -1,8 +1,8 @@
 # Processo de build — Cros Ash glibc (MVP)
 
 Pin: Chromium `160.0.8177.0`
-(`cros-shell/pins/chromium.version`). Host: BOOK3ULTRA
-(NixOS x86_64, 20 cores, 30 GiB RAM). Árvores em `Build/`:
+(`cros-shell/pins/chromium.version`). Host de build: uma máquina
+NixOS x86_64 (20 cores, 30 GiB RAM). Árvores em `Build/`:
 `src-160-r1` (fonte + série), `out-glibc` (build, fora do
 src, como o PKGBUILD neo-lacros), `dest-glibc` (instalável).
 Observado no build de 2026-12-17/18; números estimados estão
