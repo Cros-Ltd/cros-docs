@@ -38,7 +38,7 @@ path stays as the fallback in each guide.
 | Distro | Path | login1/seat | xwayland-satellite | Status |
 |---|---|---|---|---|
 | Void (glibc, runit) | `.xbps` package | elogind + libseat | packaged | pilot on real hardware (Bluebird) |
-| Arch Linux | `cros-bin` package (AUR-ready, build locally until published) | systemd (logind) + seatd | packaged | clean-box check PASS |
+| Arch Linux | `cros-bin` package (release asset; AUR later) | systemd (logind) + seatd | packaged | clean-box check PASS |
 | Fedora | `cros-bin` RPM (Copr planned, author account needed) | systemd (logind) + libseat | packaged | clean-box check PASS |
 | Debian 13 | `cros-bin` `.deb` | systemd (logind) + seatd/libseat1 | **not packaged** (no X11 bridge) | clean-box check PASS, with that caveat |
 | Ubuntu 24.04 | `cros-bin` `.deb` (same file as Debian) | systemd (logind) + seatd/libseat1 | **not packaged** (no X11 bridge) | clean-box check PASS, with that caveat |

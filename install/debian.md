@@ -25,7 +25,7 @@ Differences on this distro:
 ## 1. Install the package
 
 ```sh
-# after the v0.1.0-alpha .deb is published with the release:
+curl -LO https://github.com/Cros-Ltd/cros-packaging/releases/download/v0.1.0-alpha/cros-bin_160.0.8177.0-1_amd64.deb
 sudo apt install ./cros-bin_160.0.8177.0-1_amd64.deb
 /usr/lib/cros-shell/chrome --version   # Chromium 160.0.8177.0
 ```

@@ -15,13 +15,13 @@ differ from what you might expect: the Xwayland package is
 ## 1. Install the package
 
 ```sh
-# after the v0.1.0-alpha .rpm is published with the release:
-sudo dnf install ./cros-bin-160.0.8177.0-1.fcXX.x86_64.rpm
+curl -LO https://github.com/Cros-Ltd/cros-packaging/releases/download/v0.1.0-alpha/cros-bin-160.0.8177.0-1.fc45.x86_64.rpm
+sudo dnf install ./cros-bin-160.0.8177.0-1.fc45.x86_64.rpm
 /usr/lib/cros-shell/chrome --version   # Chromium 160.0.8177.0
 ```
 
 (A Copr repository is planned; it needs the author's Copr account,
-so until then the `.rpm` file above is the way in. The exact Copr
+so for now the `.rpm` file above is the way in. The exact Copr
 steps are in `fedora/README.md` in cros-packaging.)
 
 The package pulls everything it needs from the Fedora repositories:

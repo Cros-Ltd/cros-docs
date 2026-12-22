@@ -14,9 +14,15 @@ seat comes from `seatd`, which provides libseat.
 
 ## 1. Install the package
 
-`cros-bin` is AUR-ready but not published yet — publishing needs the
-author's AUR account. Until it appears there, build it locally from
-the recipe in cros-packaging:
+`cros-bin` is not on the AUR yet. Install the prebuilt package from
+the release:
+
+```sh
+curl -LO https://github.com/Cros-Ltd/cros-packaging/releases/download/v0.1.0-alpha/cros-bin-160.0.8177.0-1-x86_64.pkg.tar.zst
+sudo pacman -U cros-bin-160.0.8177.0-1-x86_64.pkg.tar.zst
+```
+
+Or build it yourself from the recipe in cros-packaging:
 
 ```sh
 sudo pacman -Syu --needed base-devel
@@ -85,7 +91,6 @@ sudo pacman -Syu --needed \
 package for it.)
 
 ```sh
-# after the v0.1.0-alpha release is published:
 curl -LO https://github.com/Cros-Ltd/cros-packaging/releases/download/v0.1.0-alpha/cros-160.0.8177.0-glibc-x86_64.tar.zst
 sha256sum cros-160.0.8177.0-glibc-x86_64.tar.zst
 # expected: 536253a31205a62a6f77fb2b9a80a9336b5268f610d7438b3d6d44ae4ec1d347
