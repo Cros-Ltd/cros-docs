@@ -4,7 +4,8 @@ Installs the `cros` package (Ash as a Wayland session) on Void Linux glibc x86_6
 with runit. The pilot runs on the Bluebird, which never compiles anything. The
 `.xbps` arrives ready from the build machine.
 
-- Package: `cros-160.0.8177.0_1.x86_64.xbps` (~209 MB)
+- Package: `cros-160.0.8177.0_8.x86_64.xbps` (~230 MB; `build-all.sh`
+  in cros-packaging rebuilds it from the release tarball into `dist/`)
 - Installed size: ~609 MB in `/usr/lib/cros-shell`, plus helpers and the session
 - The package pulls its dependencies from the official repository (network,
   PipeWire, portal, Python, GL, fonts). The build machine resolved everything
@@ -15,7 +16,7 @@ with runit. The pilot runs on the Bluebird, which never compiles anything. The
 Over the network (run this on the Bluebird, and replace `build` with your build host):
 
 ```sh
-scp build:Developer/Cros/Build/dist/cros-160.0.8177.0_1.x86_64.xbps /tmp/
+scp build:Developer/Cros/Build/dist/cros-160.0.8177.0_8.x86_64.xbps /tmp/
 ```
 
 From a USB stick: copy the file, mount the stick on the Bluebird (`/mnt/usb`),
@@ -27,7 +28,7 @@ xbps installs from a repository, not from a loose file:
 
 ```sh
 mkdir -p ~/crosrepo
-cp /tmp/cros-160.0.8177.0_1.x86_64.xbps ~/crosrepo/
+cp /tmp/cros-160.0.8177.0_8.x86_64.xbps ~/crosrepo/
 cd ~/crosrepo
 xbps-rindex -a *.xbps
 sudo xbps-install --repository=$HOME/crosrepo -Sy cros
@@ -38,7 +39,7 @@ and reindex it. `xbps-rindex -a` skips files whose version is already in the ind
 
 ```sh
 rm -rf ~/crosrepo && mkdir ~/crosrepo
-cp /tmp/cros-160.0.8177.0_1.x86_64.xbps ~/crosrepo/
+cp /tmp/cros-160.0.8177.0_8.x86_64.xbps ~/crosrepo/
 cd ~/crosrepo && xbps-rindex -a *.xbps
 sudo xbps-install --repository=$HOME/crosrepo -Sy cros
 ```

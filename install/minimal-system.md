@@ -29,19 +29,24 @@ account, ChromiumOS daemons.
 ## 1.5. Distros with recorded verification
 
 Verified in clean boxes (native deps, tarball, nested session, GTK app through
-exo, clean removal) on 2026-12-20 for the `v0.1.0-alpha` release. Full guides are
-in `arch.md`, `fedora.md`, `debian.md`, and `void.md` in this folder.
+exo, clean removal) on 2026-12-20 for the `v0.1.0-alpha` release, and again
+on 2026-12-22 through the native packages below (built from the same release
+tarball). Full guides are in `arch.md`, `fedora.md`, `debian.md`, `ubuntu.md`,
+and `void.md` in this folder. Installation is package-first now; the tarball
+path stays as the fallback in each guide.
 
 | Distro | Path | login1/seat | xwayland-satellite | Status |
 |---|---|---|---|---|
 | Void (glibc, runit) | `.xbps` package | elogind + libseat | packaged | pilot on real hardware (Bluebird) |
-| Arch Linux | tarball | systemd (logind) + seatd | packaged | clean-box check PASS |
-| Fedora | tarball | systemd (logind) + libseat | packaged | clean-box check PASS |
-| Debian 13 | tarball | systemd (logind) + seatd/libseat1 | **not packaged** (no X11 bridge) | clean-box check PASS, with that caveat |
+| Arch Linux | `cros-bin` package (AUR-ready, build locally until published) | systemd (logind) + seatd | packaged | clean-box check PASS |
+| Fedora | `cros-bin` RPM (Copr planned, author account needed) | systemd (logind) + libseat | packaged | clean-box check PASS |
+| Debian 13 | `cros-bin` `.deb` | systemd (logind) + seatd/libseat1 | **not packaged** (no X11 bridge) | clean-box check PASS, with that caveat |
+| Ubuntu 24.04 | `cros-bin` `.deb` (same file as Debian) | systemd (logind) + seatd/libseat1 | **not packaged** (no X11 bridge) | clean-box check PASS, with that caveat |
 
-The binary is the same in all four cases (glibc, at most `GLIBC_2.25`). Only the
+The binary is the same in all five cases (glibc, at most `GLIBC_2.25`). Only the
 package names for each component change. Without `alsa-lib` (`libasound2t64` on
-Debian), `chrome` does not load. It is required on every distro.
+Debian/Ubuntu), `chrome` does not load. It is required on every distro, and
+every native package depends on it, so the package path cannot miss it.
 
 ## 2. Prepare a minimal Void (base system)
 

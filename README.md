@@ -12,7 +12,8 @@ Start here:
   how to help (`good-first-issue` / `help-wanted`).
 - Install: [minimum system](install/minimal-system.md) ·
   [Void](install/void.md) · [Arch](install/arch.md) ·
-  [Fedora](install/fedora.md) · [Debian](install/debian.md)
+  [Fedora](install/fedora.md) · [Debian](install/debian.md) ·
+  [Ubuntu](install/ubuntu.md)
 - [Build process](build-process.md) · [decisions](decisions.md) ·
   [attribution](attribution.md)
 
